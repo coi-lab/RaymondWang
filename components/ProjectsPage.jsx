@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Cpu, Github, X } from 'lucide-react';
+import BoardModel from './BoardModel';
 
 export function ProjectCard({ project, onOpen }) {
   const covers = project.coverImages ?? project.gallery.slice(0, 1);
@@ -47,6 +48,7 @@ function Paragraphs({ content }) {
 export function ProjectDetail({ project, initialImageIndex, onClose }) {
   const dialogRef = useRef(null);
   const [imageIndex, setImageIndex] = useState(initialImageIndex);
+  const [showModel, setShowModel] = useState(false);
   const image = project.gallery[imageIndex];
   const details = project.details;
 
@@ -79,23 +81,40 @@ export function ProjectDetail({ project, initialImageIndex, onClose }) {
         <div className={`detail-overview ${image ? '' : 'without-gallery'}`}>
           {image && (
             <div className="detail-gallery">
-              <a
-                className="detail-image"
-                href={image.src}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={`Open full-size ${image.label.toLowerCase()} in a new tab`}
-              >
-                <img src={image.src} alt={image.alt} />
-              </a>
+              {showModel ? (
+                <BoardModel model={project.model} />
+              ) : (
+                <a
+                  className="detail-image"
+                  href={image.src}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Open full-size ${image.label.toLowerCase()} in a new tab`}
+                >
+                  <img src={image.src} alt={image.alt} />
+                </a>
+              )}
+              {project.model && (
+                <button
+                  className="text-link model-toggle"
+                  type="button"
+                  onClick={() => setShowModel((isVisible) => !isVisible)}
+                >
+                  <Cpu size={16} aria-hidden="true" />
+                  {showModel ? 'Return to photos' : 'Rotate PCB in 3D'}
+                </button>
+              )}
               {project.gallery.length > 1 && (
                 <div className="gallery-options" role="group" aria-label="Project images">
                   {project.gallery.map((item, index) => (
                     <button
                       type="button"
                       key={item.src}
-                      aria-pressed={imageIndex === index}
-                      onClick={() => setImageIndex(index)}
+                      aria-pressed={!showModel && imageIndex === index}
+                      onClick={() => {
+                        setImageIndex(index);
+                        setShowModel(false);
+                      }}
                     >
                       <img src={item.src} alt="" />
                       {item.label}

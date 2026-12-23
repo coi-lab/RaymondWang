@@ -368,15 +368,33 @@ const hardwareProjects = [
     date: 'Dec 2026',
     category: 'PCB Design',
     title: 'Crane Safety Lab PCB',
-    description: 'A custom carrier board for the Crane Safety Lab’s data-logging hardware.',
-    tags: ['PCB Design', 'Data Logging', 'Prototyping'],
+    description: 'A carrier PCB that brings six LiDAR inputs and the crane rig’s motion-control connections onto one board.',
+    tags: ['KiCad', 'LiDAR', 'Teensy', 'Prototyping'],
     imageStyle: 'crane',
+    model: {
+      src: `${basePath}models/crane-lidar.glb`,
+      alt: 'Interactive 3D render of the Crane Safety Lab carrier PCB and its connectors',
+    },
     gallery: [
       catalogImage('crane-front.jpg', 'Front', 'Front of the fabricated Crane Safety Lab PCB with module footprints and headers'),
       catalogImage('crane-back.jpg', 'Back', 'Back of the fabricated Crane Safety Lab PCB showing copper traces and through-hole pads'),
     ],
     details: {
-      overview: 'The fabricated carrier board brings multiple module footprints and their connections onto one PCB. The front photo shows the board during assembly, and the reverse shows the routed traces and through-hole connections.',
+      overview: 'I designed this carrier board for a Georgia Tech Crane Safety Lab research rig. It consolidates the connections for six distributed LiDAR channels, a relay-driven winch, and a Teknic ClearPath motor interface. The photos show the fabricated board during assembly.',
+      sections: [
+        {
+          title: 'Sensor connections',
+          body: ['The board puts the sensor wiring and Teensy module sockets on one carrier. The through-hole headers make individual modules accessible during bring-up.'],
+        },
+        {
+          title: 'Motion-control interfaces',
+          body: ['The Arduino Nano handles the winch and motor interfaces. I worked on component selection, schematic design, and board integration, and bench-tested the relay and sensor subsystems.'],
+        },
+        {
+          title: '3D render',
+          body: ['The model shows the board and available component bodies. The Teensy modules are omitted from the render.'],
+        },
+      ],
     },
   },
   {
