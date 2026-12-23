@@ -359,6 +359,9 @@ const catalogImage = (file, label, alt) => ({
   alt,
 });
 
+const yoshiBottomRender = catalogImage('yoshi-bottom-3d.png', 'Bottom 3D render', '3D render of Yoshi’s bottom PCB with motor-driver footprints and blue capacitors');
+const yoshiTopRender = catalogImage('yoshi-top-3d.png', 'Top 3D render', '3D render of Yoshi’s top PCB with user buttons, headers, and pixel-art silkscreen');
+
 const hardwareProjects = [
   {
     id: 'crane-safety-lab',
@@ -377,35 +380,35 @@ const hardwareProjects = [
     },
   },
   {
-    id: 'yoshi-bottom-pcb',
+    id: 'yoshi',
+    legacyGalleryLinks: { 'yoshi-bottom-pcb': 0, 'yoshi-top-pcb': 2 },
     date: 'Dec 2026',
     category: 'PCB Design',
-    title: 'Yoshi Bottom PCB',
-    description: 'Motor drivers, power distribution, and sensor connections for the Yoshi mini-sumo robot.',
-    tags: ['KiCad', 'Motor Drivers', 'Robotics'],
-    imageStyle: 'board',
+    relatedCategories: ['Robotics'],
+    title: 'Yoshi Mini-Sumo Robot',
+    githubUrl: 'https://github.com/coi-lab/Yoshi',
+    description: 'A 500 g RoboJackets robot with separate PCBs for power and motor drive, and for control and sensing.',
+    tags: ['KiCad', 'RP2354', 'Motor Drivers'],
+    imageStyle: 'dual-board',
+    coverImages: [yoshiBottomRender, yoshiTopRender],
     gallery: [
-      catalogImage('yoshi-bottom-3d.png', '3D render', '3D render of Yoshi’s bottom PCB with two motor-driver footprints and blue capacitors'),
-      catalogImage('yoshi-bottom-layout.png', 'PCB layout', 'Routed KiCad layout of Yoshi’s bottom PCB highlighting the battery and sensor traces'),
+      yoshiBottomRender,
+      catalogImage('yoshi-bottom-layout.png', 'Bottom layout', 'Routed KiCad layout of Yoshi’s bottom PCB highlighting the battery and sensor traces'),
+      yoshiTopRender,
+      catalogImage('yoshi-top-layout.png', 'Top layout', 'Routed KiCad layout of Yoshi’s top PCB showing the controller and connector placement'),
     ],
     details: {
-      overview: 'Yoshi’s lower board routes battery power to two motor drivers and brings out connections for IR and line sensors. The 3D render shows the component placement. The layout view shows how signals and power run around the board cutouts.',
-    },
-  },
-  {
-    id: 'yoshi-top-pcb',
-    date: 'Dec 2026',
-    category: 'PCB Design',
-    title: 'Yoshi Top PCB',
-    description: 'A compact controller board with connections for a display, sensors, and a servo.',
-    tags: ['KiCad', 'Embedded Systems', 'Robotics'],
-    imageStyle: 'board',
-    gallery: [
-      catalogImage('yoshi-top-3d.png', '3D render', '3D render of Yoshi’s top PCB with user buttons, headers, and pixel-art silkscreen'),
-      catalogImage('yoshi-top-layout.png', 'PCB layout', 'Routed KiCad layout of Yoshi’s top PCB showing the controller and connector placement'),
-    ],
-    details: {
-      overview: 'The top board houses the controller, user buttons, and headers for the OLED, servo, and time-of-flight sensors. The gallery shows the component placement and the routing around the central controller.',
+      overview: 'Yoshi uses two boards to fit its electronics into a compact mini-sumo chassis. The bottom board handles battery power and motor drive. The top board houses the RP2354 controller, sensor interfaces, and user controls.',
+      sections: [
+        {
+          title: 'Bottom PCB',
+          body: ['The lower board distributes battery power to two DRV8874 motor drivers. It also handles voltage and current sensing and provides connections for IR and line sensors.'],
+        },
+        {
+          title: 'Top PCB',
+          body: ['The upper board connects the RP2354 to the OLED display, user buttons, servo, and time-of-flight sensors. USB-C and SWD provide development and debugging access.'],
+        },
+      ],
     },
   },
 ];

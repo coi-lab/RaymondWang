@@ -14,13 +14,19 @@ const tabs = [
 const filters = ['All projects', 'PCB Design', 'Robotics', 'Data & Software'];
 const projectHref = (project) => `#project/${project.id}`;
 const getHash = () => window.location.hash;
+const matchesCategory = (project, category) => (
+  category === filters[0] || project.category === category || project.relatedCategories?.includes(category)
+);
 
 export default function App() {
   const [filter, setFilter] = useState(filters[0]);
   const [hash, setHash] = useState(getHash);
   const tab = tabs.find(({ id }) => hash === `#${id}`) ?? tabs[0];
   const DocumentView = tab.component;
-  const selected = projects.find((project) => projectHref(project) === hash);
+  const projectId = hash.startsWith('#project/') ? hash.slice('#project/'.length) : '';
+  const selected = projects.find((project) => (
+    project.id === projectId || Object.hasOwn(project.legacyGalleryLinks ?? {}, projectId)
+  ));
 
   useEffect(() => {
     const syncLocation = () => setHash(getHash());
@@ -51,9 +57,7 @@ export default function App() {
     setHash(getHash());
   }
 
-  const visibleProjects = filter === filters[0]
-    ? projects
-    : projects.filter((project) => project.category === filter);
+  const visibleProjects = projects.filter((project) => matchesCategory(project, filter));
 
   return (
     <>
@@ -100,7 +104,7 @@ export default function App() {
                     <button type="button" key={category} aria-pressed={filter === category} onClick={() => setFilter(category)}>
                       <span>{category}</span>
                       <span className="filter-count" aria-hidden="true">
-                        {category === filters[0] ? projects.length : projects.filter((project) => project.category === category).length}
+                        {projects.filter((project) => matchesCategory(project, category)).length}
                       </span>
                     </button>
                   ))}
@@ -119,7 +123,14 @@ export default function App() {
       <footer className="page-width site-footer">
         <span>Raymond Wang</span>
       </footer>
-      {selected && <ProjectDetail key={selected.id} project={selected} onClose={closeProject} />}
+      {selected && (
+        <ProjectDetail
+          key={projectId}
+          project={selected}
+          initialImageIndex={selected.legacyGalleryLinks?.[projectId] ?? 0}
+          onClose={closeProject}
+        />
+      )}
     </>
   );
 }

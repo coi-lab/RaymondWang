@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Cpu, Github, X } from 'lucide-react';
 
 export function ProjectCard({ project, onOpen }) {
-  const cover = project.gallery[0];
+  const covers = project.coverImages ?? project.gallery.slice(0, 1);
   const title = project.listingTitle ?? project.title;
 
   return (
@@ -17,9 +17,11 @@ export function ProjectCard({ project, onOpen }) {
           onOpen(project);
         }}
       >
-        <div className={`card-image ${project.imageStyle ?? ''} ${cover ? '' : 'no-image'}`}>
-          {cover ? (
-            <img src={cover.src} alt={cover.alt} loading={project.imageStyle ? 'eager' : 'lazy'} />
+        <div className={`card-image ${project.imageStyle ?? ''} ${covers.length ? '' : 'no-image'}`}>
+          {covers.length ? (
+            covers.map((cover) => (
+              <img key={cover.src} src={cover.src} alt={cover.alt} loading={project.imageStyle ? 'eager' : 'lazy'} />
+            ))
           ) : (
             <div className="no-image-message"><Cpu size={34} aria-hidden="true" /> Photo pending</div>
           )}
@@ -42,9 +44,9 @@ function Paragraphs({ content }) {
   return [content].flat().filter(Boolean).map((paragraph) => <p key={paragraph}>{paragraph}</p>);
 }
 
-export function ProjectDetail({ project, onClose }) {
+export function ProjectDetail({ project, initialImageIndex, onClose }) {
   const dialogRef = useRef(null);
-  const [imageIndex, setImageIndex] = useState(0);
+  const [imageIndex, setImageIndex] = useState(initialImageIndex);
   const image = project.gallery[imageIndex];
   const details = project.details;
 
