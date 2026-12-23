@@ -353,14 +353,25 @@ const existingProjects = [
   },
 ];
 
-const catalogImage = (file, label, alt) => ({
+const catalogImage = (file, label, alt, model) => ({
   src: `${basePath}images/catalog/${file}`,
   label,
   alt,
+  model,
 });
 
-const yoshiBottomRender = catalogImage('yoshi-bottom-3d.png', 'Bottom 3D render', '3D render of Yoshi’s bottom PCB with motor-driver footprints and blue capacitors');
-const yoshiTopRender = catalogImage('yoshi-top-3d.png', 'Top 3D render', '3D render of Yoshi’s top PCB with user buttons, headers, and pixel-art silkscreen');
+const yoshiBottomRender = catalogImage(
+  'yoshi-bottom-3d.png',
+  'Bottom 3D render',
+  '3D render of Yoshi’s bottom PCB with motor-driver footprints and blue capacitors',
+  { src: `${basePath}models/yoshi-bottom.glb`, alt: 'Interactive 3D model of Yoshi’s bottom power and motor-driver PCB' },
+);
+const yoshiTopRender = catalogImage(
+  'yoshi-top-3d.png',
+  'Top 3D render',
+  '3D render of Yoshi’s top PCB with user buttons, headers, and pixel-art silkscreen',
+  { src: `${basePath}models/yoshi-top.glb`, alt: 'Interactive 3D model of Yoshi’s top controller PCB' },
+);
 
 const hardwareProjects = [
   {

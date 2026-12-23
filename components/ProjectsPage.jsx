@@ -50,6 +50,7 @@ export function ProjectDetail({ project, initialImageIndex, onClose }) {
   const [imageIndex, setImageIndex] = useState(initialImageIndex);
   const [showModel, setShowModel] = useState(false);
   const image = project.gallery[imageIndex];
+  const model = image?.model ?? project.model;
   const details = project.details;
 
   useEffect(() => {
@@ -82,7 +83,7 @@ export function ProjectDetail({ project, initialImageIndex, onClose }) {
           {image && (
             <div className="detail-gallery">
               {showModel ? (
-                <BoardModel model={project.model} />
+                <BoardModel model={model} />
               ) : (
                 <a
                   className="detail-image"
@@ -94,14 +95,14 @@ export function ProjectDetail({ project, initialImageIndex, onClose }) {
                   <img src={image.src} alt={image.alt} />
                 </a>
               )}
-              {project.model && (
+              {model && (
                 <button
                   className="text-link model-toggle"
                   type="button"
                   onClick={() => setShowModel((isVisible) => !isVisible)}
                 >
                   <Cpu size={16} aria-hidden="true" />
-                  {showModel ? 'Return to photos' : 'Rotate PCB in 3D'}
+                  {showModel ? 'Return to image' : 'Rotate PCB in 3D'}
                 </button>
               )}
               {project.gallery.length > 1 && (
