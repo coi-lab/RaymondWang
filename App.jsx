@@ -1,79 +1,125 @@
 import React, { useEffect, useState } from 'react';
-import Navigation from './components/Navigation';
-import Footer from './components/Footer';
-import HomePage from './components/HomePage';
-import AboutPage from './components/AboutPage';
-import ResumePage from './components/ResumePage';
+import { Github, Linkedin } from 'lucide-react';
+import { projects } from './components/projects';
+import { ProjectCard, ProjectDetail } from './components/ProjectsPage';
+
 import EngineeringPortfolioPage from './components/EngineeringPortfolioPage';
-import GoalsPage from './components/GoalsPage';
-import ProjectsPage from './components/ProjectsPage';
-import ExperiencePage from './components/ExperiencePage';
-import AchievementsPage from './components/AchievementsPage';
+import ResumePage from './components/ResumePage';
 
-const pages = [
-  { id: 'home', label: 'Home', component: HomePage },
-  { id: 'about', label: 'About', component: AboutPage },
+const tabs = [
+  { id: 'projects', label: 'Projects' },
   { id: 'resume', label: 'Resume', component: ResumePage },
-  { id: 'projects', label: 'Projects', component: ProjectsPage },
   { id: 'engineering-portfolio', label: 'Engineering Portfolio', component: EngineeringPortfolioPage },
-  { id: 'achievements', label: 'Achievements', component: AchievementsPage },
 ];
+const filters = ['All projects', 'PCB Design', 'Robotics', 'Data & Software'];
+const projectHref = (project) => `#project/${project.id}`;
+const getHash = () => window.location.hash;
 
-const hiddenPages = [
-  { id: 'experience', label: 'Experience', component: ExperiencePage },
-  { id: 'goals', label: 'Goals', component: GoalsPage },
-];
-
-const allPages = [...pages, ...hiddenPages];
-
-const App = () => {
-  const initialPage = window.location.hash.replace('#', '');
-  const [activePage, setActivePage] = useState(
-    allPages.some((page) => page.id === initialPage) ? initialPage : 'home'
-  );
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const ActiveComponent = allPages.find((page) => page.id === activePage)?.component || HomePage;
+export default function App() {
+  const [filter, setFilter] = useState(filters[0]);
+  const [hash, setHash] = useState(getHash);
+  const tab = tabs.find(({ id }) => hash === `#${id}`) ?? tabs[0];
+  const DocumentView = tab.component;
+  const selected = projects.find((project) => projectHref(project) === hash);
 
   useEffect(() => {
-    const syncPageFromHash = () => {
-      const pageId = window.location.hash.replace('#', '');
-      setActivePage(allPages.some((page) => page.id === pageId) ? pageId : 'home');
-    };
-
-    window.addEventListener('popstate', syncPageFromHash);
-    window.addEventListener('hashchange', syncPageFromHash);
-
+    const syncLocation = () => setHash(getHash());
+    window.addEventListener('popstate', syncLocation);
+    window.addEventListener('hashchange', syncLocation);
     return () => {
-      window.removeEventListener('popstate', syncPageFromHash);
-      window.removeEventListener('hashchange', syncPageFromHash);
+      window.removeEventListener('popstate', syncLocation);
+      window.removeEventListener('hashchange', syncLocation);
     };
   }, []);
 
-  const changePage = (pageId) => {
-    setActivePage(pageId);
-    setMobileMenuOpen(false);
-    window.history.pushState(null, '', pageId === 'home' ? window.location.pathname : `#${pageId}`);
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  };
+  useEffect(() => {
+    document.title = `${tab.label} | Raymond Wang`;
+    window.scrollTo(0, 0);
+  }, [tab.label]);
+
+  function openProject(project) {
+    window.history.pushState({ fromCatalog: true }, '', projectHref(project));
+    setHash(projectHref(project));
+  }
+
+  function closeProject() {
+    if (window.history.state?.fromCatalog) {
+      window.history.back();
+      return;
+    }
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+    setHash(getHash());
+  }
+
+  const visibleProjects = filter === filters[0]
+    ? projects
+    : projects.filter((project) => project.category === filter);
 
   return (
-    <div className="min-h-screen bg-white text-gray-900 flex flex-col">
-      <Navigation
-        pages={pages}
-        activePage={activePage}
-        changePage={changePage}
-        mobileMenuOpen={mobileMenuOpen}
-        setMobileMenuOpen={setMobileMenuOpen}
-      />
-
-      <main className="flex-1">
-        <ActiveComponent changePage={changePage} />
+    <>
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById('main-content').focus();
+        }}
+      >
+        Skip to content
+      </a>
+      <header className="site-header">
+        <div className="page-width header-content">
+          <a href="#projects" className="identity">
+            Raymond Wang
+          </a>
+          <nav className="site-tabs" aria-label="Main navigation">
+            {tabs.map(({ id, label }) => (
+              <a key={id} href={`#${id}`} aria-current={tab.id === id ? 'page' : undefined}>{label}</a>
+            ))}
+          </nav>
+          <nav aria-label="External links" className="site-links">
+            <a href="https://github.com/coi-lab" aria-label="GitHub"><Github size={17} /> <span>GitHub</span></a>
+            <a href="https://www.linkedin.com/in/raymondwang27" aria-label="LinkedIn"><Linkedin size={17} /> <span>LinkedIn</span></a>
+          </nav>
+        </div>
+      </header>
+      <main className="page-width" id="main-content" tabIndex={-1}>
+        {DocumentView ? (
+          <DocumentView />
+        ) : (
+          <>
+            <section className="intro" id="about" aria-labelledby="intro-title">
+              <h1 id="intro-title">Projects</h1>
+              <p>I’m Raymond, a computer engineering student at Georgia Tech. I build circuit boards, robots, and data tools.</p>
+            </section>
+            <section className="catalog" aria-label="Project catalog">
+              <aside className="filter-rail" aria-labelledby="filter-title">
+                <h2 id="filter-title">Category</h2>
+                <div className="filters" role="group" aria-labelledby="filter-title">
+                  {filters.map((category) => (
+                    <button type="button" key={category} aria-pressed={filter === category} onClick={() => setFilter(category)}>
+                      <span>{category}</span>
+                      <span className="filter-count" aria-hidden="true">
+                        {category === filters[0] ? projects.length : projects.filter((project) => project.category === category).length}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </aside>
+              <div className="catalog-results">
+                <p className="project-count" aria-live="polite">{visibleProjects.length} projects</p>
+                <div className="project-grid">
+                  {visibleProjects.map((project) => <ProjectCard key={project.id} project={project} onOpen={openProject} />)}
+                </div>
+              </div>
+            </section>
+          </>
+        )}
       </main>
-
-      <Footer />
-    </div>
+      <footer className="page-width site-footer">
+        <span>Raymond Wang</span>
+      </footer>
+      {selected && <ProjectDetail key={selected.id} project={selected} onClose={closeProject} />}
+    </>
   );
-};
-
-export default App;
+}
