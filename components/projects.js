@@ -445,6 +445,7 @@ const hardwareProjects = [
     date: 'Apr 2026',
     category: 'Digital Hardware',
     title: 'FPGA ADC Peripheral',
+    githubUrl: 'https://github.com/coi-lab/FPGA-ADC-Peripheral',
     description: 'A VHDL interface that brings potentiometer readings into the SCOMP processor for a voltage guessing game.',
     tags: ['VHDL', 'Quartus', 'SCOMP', 'LTC2308'],
     gallery: [
