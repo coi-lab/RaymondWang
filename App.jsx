@@ -11,7 +11,7 @@ const tabs = [
   { id: 'resume', label: 'Resume', component: ResumePage },
   { id: 'engineering-portfolio', label: 'Engineering Portfolio', component: EngineeringPortfolioPage },
 ];
-const filters = ['All projects', 'PCB Design', 'Robotics', 'Data & Software'];
+const filters = ['All projects', 'PCB Design', 'Robotics', 'Data & Software', 'Digital Hardware'];
 const projectHref = (project) => `#project/${project.id}`;
 const getHash = () => window.location.hash;
 const matchesCategory = (project, category) => (

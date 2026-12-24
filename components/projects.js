@@ -440,6 +440,34 @@ const hardwareProjects = [
       ],
     },
   },
+  {
+    id: 'fpga-adc',
+    date: 'Apr 2026',
+    category: 'Digital Hardware',
+    title: 'FPGA ADC Peripheral',
+    description: 'A VHDL interface that brings potentiometer readings into the SCOMP processor for a voltage guessing game.',
+    tags: ['VHDL', 'Quartus', 'SCOMP', 'LTC2308'],
+    gallery: [
+      catalogImage('fpga-adc-bench.jpg', 'Bench demo', 'FPGA lab board with lit seven-segment displays and a potentiometer being adjusted'),
+    ],
+    details: {
+      overview: 'For Georgia Tech’s ECE 2031, my team built an ADC peripheral for the SCOMP processor. The demo read the potentiometer through the FPGA, displayed the sample on the seven-segment digits, and used the LEDs to show how close it was to a target.',
+      sections: [
+        {
+          title: 'ADC to processor',
+          body: ['The LTC2308 returns a 12-bit sample over a serial interface. In the bench demo, the peripheral sampled channel 0 in the background and SCOMP read the latest sample at I/O address 0x06.'],
+        },
+        {
+          title: 'My contribution',
+          body: ['I worked on the VHDL data interface, checked simulation waveforms in ModelSim, and used Quartus for synthesis, timing analysis, and pin assignments. We verified the demo on the FPGA bench setup.'],
+        },
+        {
+          title: 'Source snapshot',
+          body: ['The archived project contains the editable VHDL, Quartus settings, and SCOMP assembly demo. The archived wrapper uses a different ADC address from the integrated demo.'],
+        },
+      ],
+    },
+  },
 ];
 
 const listingTitles = {
