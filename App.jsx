@@ -94,7 +94,7 @@ export default function App() {
           <>
             <section className="intro" id="about" aria-labelledby="intro-title">
               <h1 id="intro-title">Projects</h1>
-              <p>I’m Raymond, a computer engineering student at Georgia Tech. I build circuit boards, robots, and data tools.</p>
+              <p>I’m Raymond, an electrical engineering student at Georgia Tech. I build circuit boards, robots, and data tools.</p>
             </section>
             <section className="catalog" aria-label="Project catalog">
               <aside className="filter-rail" aria-labelledby="filter-title">

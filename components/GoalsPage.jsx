@@ -6,7 +6,7 @@ const GoalsPage = () => {
       timeline: 'Short Term',
       range: '0-2 years',
       goals: [
-        'Complete my undergraduate degree with a focus on Computer Engineering.',
+        'Complete my undergraduate degree with a focus on Electrical Engineering.',
         'Gain internship experience at technical companies.',
         'Build deeper experience in robotics, embedded systems, and data analysis.',
         'Keep developing a project portfolio with real hardware and software outcomes.',

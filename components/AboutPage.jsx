@@ -16,14 +16,14 @@ const AboutPage = () => {
 
         <div className="max-w-3xl">
           <p className="font-nav mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-[#35224f]">
-            Computer Engineering at Georgia Tech
+            Electrical Engineering at Georgia Tech
           </p>
           <h1 className="text-4xl font-bold leading-tight tracking-tight text-gray-950 md:text-6xl">
             Raymond Wang
           </h1>
           <div className="mt-8 space-y-6 text-lg leading-8 text-gray-700">
             <p>
-              I'm a Computer Engineering student at Georgia Tech, driven by curiosity and a desire to
+              I'm an Electrical Engineering student at Georgia Tech, driven by curiosity and a desire to
               solve practical problems through technology. My interest in engineering started with
               taking things apart, figuring out how they worked, and slowly learning how to build my
               own.

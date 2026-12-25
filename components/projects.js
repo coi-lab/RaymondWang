@@ -399,7 +399,7 @@ const hardwareProjects = [
         },
         {
           title: 'Motion-control interfaces',
-          body: ['The Arduino Nano handles the winch and motor interfaces. I worked on component selection, schematic design, and board integration, and bench-tested the relay and sensor subsystems.'],
+          body: ['The Arduino Nano handles the winch and motor interfaces, and I wrote its winch-control code. I also worked on component selection, schematic design, and board integration, and bench-tested the relay and sensor subsystems.'],
         },
         {
           title: '3D render',

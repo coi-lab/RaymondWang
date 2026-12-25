@@ -2,41 +2,69 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Cpu, Github, X } from 'lucide-react';
 import BoardModel from './BoardModel';
 
+// The one fact worth seeing before opening a project, shown where a shop would put the price.
+const keyFacts = {
+  'crane-safety-lab': '6 LiDARs on 1 board',
+  yoshi: '2 boards, 500 g',
+  'fpga-adc': '12-bit samples over SPI',
+  'krabbi-2025': 'Top 16 of 96',
+  krabbi: 'Top 8 in Orlando',
+  semipipeline: '1,567 wafer runs',
+  'keyboard-price-watch': 'Prices checked daily',
+};
+
 export function ProjectCard({ project, onOpen }) {
-  const covers = project.coverImages ?? project.gallery.slice(0, 1);
+  const [preview, setPreview] = useState(0);
   const title = project.listingTitle ?? project.title;
+  const gallery = project.gallery;
+  const showPair = preview === 0 && project.coverImages;
+  const covers = showPair ? project.coverImages : gallery.slice(preview, preview + 1);
+  const hoverImage = preview === 0 && !showPair ? gallery[1] : undefined;
+  const inProgress = /in progress/i.test(project.date);
+
+  function open(event) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    onOpen(project);
+  }
 
   return (
     <article className="project-card">
-      <a
-        className="card-link"
-        href={`#project/${project.id}`}
-        aria-labelledby={`title-${project.id}`}
-        onClick={(event) => {
-          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-          event.preventDefault();
-          onOpen(project);
-        }}
-      >
-        <div className={`card-image ${project.imageStyle ?? ''} ${covers.length ? '' : 'no-image'}`}>
-          {covers.length ? (
-            covers.map((cover) => (
-              <img key={cover.src} src={cover.src} alt={cover.alt} loading={project.imageStyle ? 'eager' : 'lazy'} />
-            ))
-          ) : (
-            <div className="no-image-message"><Cpu size={34} aria-hidden="true" /> Photo pending</div>
-          )}
-        </div>
-        <div className="card-copy">
-          <p className="card-category">{project.category}</p>
-          <h3 id={`title-${project.id}`}>{title}</h3>
-          <p className="card-description">{project.listingDescription ?? project.description}</p>
-        </div>
-        <div className="card-footer">
-          <span className="card-date">{project.date}</span>
-          <span className="card-arrow" aria-hidden="true"><ArrowUpRight size={17} /></span>
-        </div>
-      </a>
+      <div className={`card-image ${preview === 0 ? project.imageStyle ?? '' : ''} ${covers.length ? '' : 'no-image'} ${hoverImage ? 'has-hover' : ''}`}>
+        {covers.length ? (
+          covers.map((cover) => <img key={cover.src} src={cover.src} alt={cover.alt} />)
+        ) : (
+          <div className="no-image-message"><Cpu size={34} aria-hidden="true" /> Photo pending</div>
+        )}
+        {hoverImage && <img className="hover-image" src={hoverImage.src} alt="" loading="lazy" />}
+        {inProgress && <span className="card-badge">In progress</span>}
+      </div>
+      <div className="card-copy">
+        <h3 id={`title-${project.id}`}>
+          <a className="card-link" href={`#project/${project.id}`} onClick={open}>{title}</a>
+        </h3>
+        <p className="card-description">{project.listingDescription ?? project.description}</p>
+        {keyFacts[project.id] && <p className="card-fact">{keyFacts[project.id]}</p>}
+        <p className="card-meta">{project.category}{inProgress ? '' : `, ${project.date}`}</p>
+      </div>
+      <div className="card-footer">
+        {gallery.length > 1 && (
+          <div className="card-views" role="group" aria-label={`${title} photos`}>
+            {gallery.slice(0, 4).map((item, index) => (
+              <button
+                type="button"
+                key={item.src}
+                aria-label={item.label}
+                aria-pressed={preview === index}
+                onClick={() => setPreview(index)}
+              >
+                <img src={item.src} alt="" loading="lazy" />
+              </button>
+            ))}
+          </div>
+        )}
+        <span className="card-arrow" aria-hidden="true"><ArrowUpRight size={20} /></span>
+      </div>
     </article>
   );
 }

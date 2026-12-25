@@ -10,7 +10,7 @@ Active development
 
 This project is a React-based portfolio site built to organize and present my engineering work in one place. It includes a homepage, about page, resume viewer, project showcase, achievements page, and supporting hidden pages for experience and goals.
 
-The site is focused on communicating my interests in computer engineering, robotics, machine learning, hardware systems, and project-based learning. It is designed to be useful for recruiters, professors, teammates, and future collaborators who want a quick overview of my technical background.
+The site is focused on communicating my interests in electrical engineering, robotics, machine learning, hardware systems, and project-based learning. It is designed to be useful for recruiters, professors, teammates, and future collaborators who want a quick overview of my technical background.
 
 ## Features
 
