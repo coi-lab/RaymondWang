@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
-import { Github, Linkedin } from 'lucide-react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Github, Linkedin, Shuffle } from 'lucide-react';
 import { projects } from './components/projects';
 import { ProjectCard, ProjectDetail } from './components/ProjectsPage';
+import { deal, gather, pickUp, swapHeld } from './components/cardMotion';
 
 import EngineeringPortfolioPage from './components/EngineeringPortfolioPage';
 import ResumePage from './components/ResumePage';
@@ -21,6 +22,11 @@ const matchesCategory = (project, category) => (
 export default function App() {
   const [filter, setFilter] = useState(filters[0]);
   const [hash, setHash] = useState(getHash);
+  const [order, setOrder] = useState(() => projects.map(({ id }) => id));
+  const [dealt, setDealt] = useState(0);
+  const [hinted, setHinted] = useState(null);
+  const gridRef = useRef(null);
+  const busy = useRef(false);
   const tab = tabs.find(({ id }) => hash === `#${id}`) ?? tabs[0];
   const DocumentView = tab.component;
   const projectId = hash.startsWith('#project/') ? hash.slice('#project/'.length) : '';
@@ -43,9 +49,47 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [tab.label]);
 
-  function openProject(project) {
+  useLayoutEffect(() => {
+    deal(gridRef.current);
+  }, [dealt, tab.id]);
+
+  // Gather the cards, change what is on the table, then deal again.
+  async function redeal(change) {
+    if (busy.current) return;
+    busy.current = true;
+    await gather(gridRef.current);
+    change();
+    setDealt((count) => count + 1);
+    busy.current = false;
+  }
+
+  function shuffle() {
+    redeal(() => setOrder((ids) => {
+      const next = [...ids];
+      for (let i = next.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [next[i], next[j]] = [next[j], next[i]];
+      }
+      return next;
+    }));
+  }
+
+  async function openProject(project, card) {
+    if (busy.current) return;
+    busy.current = true;
+    await pickUp(card);
+    busy.current = false;
     window.history.pushState({ fromCatalog: true }, '', projectHref(project));
     setHash(projectHref(project));
+  }
+
+  // Shows the next or previous card on the table without closing the details.
+  function stepProject(step) {
+    const index = visibleProjects.findIndex(({ id }) => id === selected.id);
+    const next = visibleProjects[(index + step + visibleProjects.length) % visibleProjects.length];
+    window.history.replaceState(window.history.state, '', projectHref(next));
+    swapHeld(gridRef.current?.querySelector(`[data-project="${next.id}"]`));
+    setHash(projectHref(next));
   }
 
   function closeProject() {
@@ -57,7 +101,23 @@ export default function App() {
     setHash(getHash());
   }
 
-  const visibleProjects = projects.filter((project) => matchesCategory(project, filter));
+  const visibleProjects = order
+    .map((id) => projects.find((project) => project.id === id))
+    .filter((project) => matchesCategory(project, filter));
+
+  // A word in the intro that deals out one category. Pointing at it raises the matching cards.
+  const categoryWord = (category, label) => (
+    <button
+      type="button"
+      className="word"
+      aria-pressed={filter === category}
+      onClick={() => category !== filter && redeal(() => setFilter(category))}
+      onMouseEnter={() => setHinted(category)}
+      onMouseLeave={() => setHinted(null)}
+    >
+      {label}
+    </button>
+  );
 
   return (
     <>
@@ -73,9 +133,6 @@ export default function App() {
       </a>
       <header className="site-header">
         <div className="page-width header-content">
-          <a href="#projects" className="identity">
-            Raymond Wang
-          </a>
           <nav className="site-tabs" aria-label="Main navigation">
             {tabs.map(({ id, label }) => (
               <a key={id} href={`#${id}`} aria-current={tab.id === id ? 'page' : undefined}>{label}</a>
@@ -94,27 +151,22 @@ export default function App() {
           <>
             <section className="intro" id="about" aria-labelledby="intro-title">
               <h1 id="intro-title">Projects</h1>
-              <p>I’m Raymond, an electrical engineering student at Georgia Tech. I build circuit boards, robots, and data tools.</p>
+              <p>
+                I’m <strong>Raymond Wang</strong>, an electrical engineering student at Georgia Tech. I build{' '}
+                {categoryWord('PCB Design', 'circuit boards')}, {categoryWord('Robotics', 'robots')},{' '}
+                {categoryWord('Data & Software', 'data tools')} and {categoryWord('Digital Hardware', 'digital hardware')}.
+              </p>
+              <div className="intro-tools">
+                {categoryWord(filters[0], `Show all ${projects.length}`)}
+                <button type="button" className="word" onClick={shuffle}><Shuffle size={16} aria-hidden="true" /> Shuffle</button>
+                <p className="project-count" aria-live="polite">{visibleProjects.length} {visibleProjects.length === 1 ? 'project' : 'projects'}</p>
+              </div>
             </section>
             <section className="catalog" aria-label="Project catalog">
-              <aside className="filter-rail" aria-labelledby="filter-title">
-                <h2 id="filter-title">Category</h2>
-                <div className="filters" role="group" aria-labelledby="filter-title">
-                  {filters.map((category) => (
-                    <button type="button" key={category} aria-pressed={filter === category} onClick={() => setFilter(category)}>
-                      <span>{category}</span>
-                      <span className="filter-count" aria-hidden="true">
-                        {projects.filter((project) => matchesCategory(project, category)).length}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </aside>
               <div className="catalog-results">
-                <p className="project-count" aria-live="polite">{visibleProjects.length} projects</p>
-                <div className="project-grid">
+                <div className="project-grid" ref={gridRef}>
                   {visibleProjects.map((project, index) => (
-                    <ProjectCard key={project.id} project={project} onOpen={openProject} traceVariant={index} />
+                    <ProjectCard key={project.id} project={project} raised={Boolean(hinted) && hinted !== filters[0] && filter === filters[0] && matchesCategory(project, hinted)} onOpen={openProject} traceVariant={index} />
                   ))}
                 </div>
               </div>
@@ -127,9 +179,11 @@ export default function App() {
       </footer>
       {selected && (
         <ProjectDetail
-          key={projectId}
           project={selected}
           initialImageIndex={selected.legacyGalleryLinks?.[projectId] ?? 0}
+          position={visibleProjects.indexOf(selected) + 1}
+          total={visibleProjects.length}
+          onStep={stepProject}
           onClose={closeProject}
         />
       )}

@@ -1,7 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Cpu, Github, X } from 'lucide-react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Cpu, Github, X } from 'lucide-react';
 import BoardModel from './BoardModel';
 import GoldTraces from './GoldTraces';
+import { letGo, openFromCard, putDown, sendToBack } from './cardMotion';
+import { suitFor } from './suits';
 
 // The one fact worth seeing before opening a project, shown where a shop would put the price.
 const keyFacts = {
@@ -15,8 +17,10 @@ const keyFacts = {
   'keyboard-price-watch': 'Prices checked daily',
 };
 
-export function ProjectCard({ project, onOpen, traceVariant }) {
+export function ProjectCard({ project, onOpen, traceVariant, raised }) {
   const [preview, setPreview] = useState(0);
+  const cardRef = useRef(null);
+  const Suit = suitFor(project.category);
   const title = project.listingTitle ?? project.title;
   const gallery = project.gallery;
   const showPair = preview === 0 && project.coverImages;
@@ -27,11 +31,12 @@ export function ProjectCard({ project, onOpen, traceVariant }) {
   function open(event) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    onOpen(project);
+    onOpen(project, cardRef.current);
   }
 
   return (
-    <article className="project-card">
+    <article className={`project-card ${raised ? 'is-raised' : ''}`} data-project={project.id} ref={cardRef}>
+      <p className="card-corner"><Suit size={20} aria-hidden="true" /> {project.category}</p>
       <div className={`card-image ${preview === 0 ? project.imageStyle ?? '' : ''} ${covers.length ? '' : 'no-image'} ${hoverImage ? 'has-hover' : ''}`}>
         {covers.length ? (
           covers.map((cover) => <img key={cover.src} src={cover.src} alt={cover.alt} />)
@@ -48,7 +53,7 @@ export function ProjectCard({ project, onOpen, traceVariant }) {
         </h3>
         <p className="card-description">{project.listingDescription ?? project.description}</p>
         {keyFacts[project.id] && <p className="card-fact">{keyFacts[project.id]}</p>}
-        <p className="card-meta">{project.category}{inProgress ? '' : `, ${project.date}`}</p>
+        <p className="card-meta">{inProgress ? 'In progress' : project.date}</p>
       </div>
       <div className="card-footer">
         {gallery.length > 1 && (
@@ -66,7 +71,7 @@ export function ProjectCard({ project, onOpen, traceVariant }) {
             ))}
           </div>
         )}
-        <span className="card-arrow" aria-hidden="true"><ArrowUpRight size={20} /></span>
+        <span className="card-suit" aria-hidden="true"><Suit size={20} /></span>
       </div>
     </article>
   );
@@ -76,19 +81,30 @@ function Paragraphs({ content }) {
   return [content].flat().filter(Boolean).map((paragraph) => <p key={paragraph}>{paragraph}</p>);
 }
 
-export function ProjectDetail({ project, initialImageIndex, onClose }) {
+export function ProjectDetail({ project, initialImageIndex, position, total, onStep, onClose }) {
   const dialogRef = useRef(null);
-  const [imageIndex, setImageIndex] = useState(initialImageIndex);
-  const [showModel, setShowModel] = useState(false);
-  const image = project.gallery[imageIndex];
-  const model = image?.model ?? project.model;
-  const details = project.details;
+  const panelRef = useRef(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = dialogRef.current;
     dialog.showModal();
-    return () => dialog.close();
+    openFromCard(panelRef.current);
+    return () => {
+      dialog.close();
+      setTimeout(() => !dialog.isConnected && letGo());
+    };
   }, []);
+
+  async function close() {
+    await putDown(panelRef.current, dialogRef.current);
+    onClose();
+  }
+
+  function step(direction) {
+    if (!sendToBack(panelRef.current, direction)) return;
+    onStep(direction);
+    panelRef.current.scrollTop = 0;
+  }
 
   return (
     <dialog
@@ -97,19 +113,45 @@ export function ProjectDetail({ project, initialImageIndex, onClose }) {
       aria-labelledby="project-title"
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+        close();
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget) close();
+      }}
+      onKeyDown={(event) => {
+        if (total < 2 || event.target.closest('model-viewer, video')) return;
+        if (event.key === 'ArrowRight') step(1);
+        if (event.key === 'ArrowLeft') step(-1);
       }}
     >
-      <div className="detail-shell">
+      {total > 1 && (
+        <button className="step-button step-back" type="button" onClick={() => step(-1)} aria-label="Previous project"><ArrowLeft size={24} /></button>
+      )}
+      <div className="detail-panel" ref={panelRef}>
         <div className="detail-toolbar">
-          <span>Project details</span>
-          <button className="close-button" type="button" onClick={onClose} aria-label="Close project" autoFocus>
+          <span aria-live="polite">{position > 0 ? `${position} of ${total}` : 'Project details'}</span>
+          <button className="close-button" type="button" onClick={close} aria-label="Close project" autoFocus>
             <X size={21} />
           </button>
         </div>
+        <DetailContent key={project.id} project={project} initialImageIndex={initialImageIndex} />
+      </div>
+      {total > 1 && (
+        <button className="step-button step-next" type="button" onClick={() => step(1)} aria-label="Next project"><ArrowRight size={24} /></button>
+      )}
+    </dialog>
+  );
+}
+
+function DetailContent({ project, initialImageIndex }) {
+  const [imageIndex, setImageIndex] = useState(initialImageIndex);
+  const [showModel, setShowModel] = useState(false);
+  const image = project.gallery[imageIndex];
+  const model = image?.model ?? project.model;
+  const details = project.details;
+
+  return (
+    <>
         <div className={`detail-overview ${image ? '' : 'without-gallery'}`}>
           {image && (
             <div className="detail-gallery">
@@ -207,7 +249,6 @@ export function ProjectDetail({ project, initialImageIndex, onClose }) {
             </div>
           </details>
         )}
-      </div>
-    </dialog>
+    </>
   );
 }
