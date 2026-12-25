@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Cpu, Github, X } from 'lucide-react';
 import BoardModel from './BoardModel';
+import GoldTraces from './GoldTraces';
 
 // The one fact worth seeing before opening a project, shown where a shop would put the price.
 const keyFacts = {
@@ -9,11 +10,12 @@ const keyFacts = {
   'fpga-adc': '12-bit samples over SPI',
   'krabbi-2025': 'Top 16 of 96',
   krabbi: 'Top 8 in Orlando',
+  levi: '3 kg class',
   semipipeline: '1,567 wafer runs',
   'keyboard-price-watch': 'Prices checked daily',
 };
 
-export function ProjectCard({ project, onOpen }) {
+export function ProjectCard({ project, onOpen, traceVariant }) {
   const [preview, setPreview] = useState(0);
   const title = project.listingTitle ?? project.title;
   const gallery = project.gallery;
@@ -37,6 +39,7 @@ export function ProjectCard({ project, onOpen }) {
           <div className="no-image-message"><Cpu size={34} aria-hidden="true" /> Photo pending</div>
         )}
         {hoverImage && <img className="hover-image" src={hoverImage.src} alt="" loading="lazy" />}
+        <GoldTraces variant={traceVariant} />
         {inProgress && <span className="card-badge">In progress</span>}
       </div>
       <div className="card-copy">

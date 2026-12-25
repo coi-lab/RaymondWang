@@ -342,12 +342,12 @@ const existingProjects = [
     },
   },
   {
-    id: 'levi-waluigi',
+    id: 'levi',
     date: 'In Progress',
     category: 'Robotics',
-    title: 'Levi and Waluigi Sumo Robots',
+    title: 'Levi 3 kg Sumo Robot',
     description:
-      'Work in progress.',
+      'My next robot: a 3 kg autonomous sumo robot, now in development.',
     imageUrl: null,
     tags: ['Robotics', 'Autonomous Control', 'Sumo'],
   },
@@ -480,7 +480,7 @@ const listingTitles = {
 };
 
 const listingDescriptions = {
-  'levi-waluigi': 'Two autonomous mini-sumo robots currently in development.',
+  levi: 'A 3 kg autonomous sumo robot, now in development.',
   'lcs-fantasy-predictor': 'Weekly score projections and budget-constrained lineup optimization for LCS Fantasy.',
   'keyboard-price-watch': 'Daily vendor prices and historical trends for mechanical keyboard switches.',
   semipipeline: 'A machine learning pipeline that scores wafer failure risk from sensor data.',

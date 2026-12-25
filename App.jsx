@@ -113,7 +113,9 @@ export default function App() {
               <div className="catalog-results">
                 <p className="project-count" aria-live="polite">{visibleProjects.length} projects</p>
                 <div className="project-grid">
-                  {visibleProjects.map((project) => <ProjectCard key={project.id} project={project} onOpen={openProject} />)}
+                  {visibleProjects.map((project, index) => (
+                    <ProjectCard key={project.id} project={project} onOpen={openProject} traceVariant={index} />
+                  ))}
                 </div>
               </div>
             </section>

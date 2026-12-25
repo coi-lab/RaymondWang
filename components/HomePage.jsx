@@ -10,7 +10,7 @@ const HomePage = () => {
   const roleNodes = [
     'Software Engineering Intern: Tokyo Electron (TEL)',
     'Hardware Researcher: EPIC Lab (Hip Exoskeletons)',
-    'Autonomous Robotics: Waluigi (500g Sumo Bot) & Levi (3kg Sumo Bot)',
+    'Autonomous Robotics: Yoshi (500 g sumo robot) and Levi (3 kg sumo robot)',
   ];
 
   const handleMouseMove = (event) => {

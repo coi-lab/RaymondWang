@@ -106,7 +106,7 @@ The portfolio currently includes the main navigation, homepage, about page, resu
 
 Current project entries include:
 
-- Levi and Waluigi Sumo Robots
+- Levi 3 kg Sumo Robot
 - Keyboard Switch Price Tracker to an Automated AI Data Pipeline
 - 500g Mini-Sumo Bot "Krabbi"
 - 500g Sumo Bot "Luigi"
@@ -116,7 +116,7 @@ The project also includes public assets for the resume, profile image, robotics 
 ## Roadmap
 
 - [ ] Continue refining project descriptions and technical writeups
-- [ ] Add more complete details for Levi and Waluigi Sumo Robots
+- [ ] Add more complete details for the Levi 3 kg Sumo Robot
 - [ ] Review copy for spelling, grammar, and consistency
 - [ ] Add or update screenshots as projects change
 - [ ] Confirm mobile layout across common viewport sizes
